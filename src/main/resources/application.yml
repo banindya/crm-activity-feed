@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: crm-activity-feed
+  r2dbc:
+    url: ${SPRING_R2DBC_URL:r2dbc:postgresql://localhost:5432/crm}
+    username: ${SPRING_R2DBC_USERNAME:crm}
+    password: ${SPRING_R2DBC_PASSWORD:crm}
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      # Optional: use URL instead of host/port, e.g. redis://localhost:6379
+      # url: ${SPRING_DATA_REDIS_URL:}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+# Resilience4j: protects the database read path when Postgres is slow or failing.
+resilience4j:
+  circuitbreaker:
+    instances:
+      activityFeedDb:
+        registerHealthIndicator: false
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 20
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        slowCallRateThreshold: 100
+        slowCallDurationThreshold: 2s
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 15s
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+# Downstream HTTP clients (e.g. WebClient) can use a separate named circuit breaker.
+# Example: resilience4j.circuitbreaker.instances.crmPartnerApi
+
+app:
+  cache:
+    activity-feed-ttl: PT2M
+
+logging:
+  level:
+    io.github.resilience4j: INFO

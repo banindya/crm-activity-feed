@@ -1,0 +1,22 @@
+# =============================================================================
+# CRM Activity Feed — optional Redis server hints (not required for the app)
+# =============================================================================
+#
+# Redis has no tables or migrations. The app creates keys on demand, e.g.:
+#   crm:activity:feed:{clientId}:{type}:p{page}:s{size}
+#
+# Load with: redis-cli < 01-optional-cache-policy.redis
+# (Lines starting with # are comments in redis-cli 6.2+)
+#
+# Optional: cap memory for a dev laptop (uncomment to apply):
+# CONFIG SET maxmemory 256mb
+# CONFIG SET maxmemory-policy allkeys-lru
+#
+# Verify server is up:
+# PING
+#
+# Inspect CRM cache keys (after hitting the API):
+# KEYS crm:activity:feed:*
+#
+
+PING
